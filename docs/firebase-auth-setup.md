@@ -54,7 +54,7 @@ Open `http://localhost:3000/login`. Create an account or sign in with an existin
 6. In Discord, open the target channel's **Edit Channel → Integrations → Webhooks**, create a webhook, copy its URL and paste it into the app. Save it, then use **Send test message**.
 7. A completed repository scan queues only newly detected HIGH and CRITICAL findings. The server sends an embed with repository, advisory, package, installed version and known fixed versions. Jobs are deduplicated per user/repository/advisory/package/version.
 
-The webhook is encrypted with AES-256-GCM in Firestore and is never returned to the browser. Only HTTPS Discord webhook endpoints are accepted. The worker at `/api/jobs/discord-alerts` retries pending jobs; protect it with the `CRON_SECRET` bearer header. The included `vercel.json` schedules it every minute on Vercel. On other hosts, configure an equivalent cron request.
+The webhook is encrypted with AES-256-GCM in Firestore and is never returned to the browser. Only HTTPS Discord webhook endpoints are accepted. The worker at `/api/jobs/discord-alerts` retries pending jobs; protect it with the `CRON_SECRET` bearer header. The included `vercel.json` schedules a daily retry on Vercel. On other hosts, configure an equivalent cron request.
 
 Install dependencies after pulling:
 
