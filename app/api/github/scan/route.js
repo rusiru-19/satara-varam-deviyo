@@ -27,16 +27,19 @@ export async function GET(request) {
     const result = await scanRepository({ installationId, repositoryId });
     if (result.success) {
       const repositoryName = result.repository?.fullName || result.repository?.name || String(repositoryId);
-      await enqueueDiscordAlerts({
-        uid: auth.user.uid,
-        repository: repositoryName,
-        findings: result.vulnerabilityScan?.findings ?? [],
-      });
-      // Process immediately after enqueueing. The scheduled worker retries jobs
-      // that remain pending if a request is interrupted or Discord is unavailable.
-      await processDiscordAlertJobs({ uid: auth.user.uid, limit: 20 }).catch((error) => {
-        console.error("Discord alert dispatch deferred:", error.message);
-      });
+      try {
+        await enqueueDiscordAlerts({
+          uid: auth.user.uid,
+          repository: repositoryName,
+          findings: result.vulnerabilityScan?.findings ?? [],
+        });
+        // Process immediately after enqueueing. The scheduled worker retries jobs
+        // that remain pending if a request is interrupted or Discord is unavailable.
+        await processDiscordAlertJobs({ uid: auth.user.uid, limit: 20 });
+      } catch (error) {
+        // A missing Discord/Firebase Admin configuration must never break a scan.
+        console.error("Discord alert processing unavailable:", error.message);
+      }
     }
     return NextResponse.json(result);
   } catch (error) {
