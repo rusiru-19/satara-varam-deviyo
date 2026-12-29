@@ -66,12 +66,11 @@ export async function sendDiscordTest(uid) {
 }
 
 export async function processDiscordAlertJobs({ uid = null, limit = 20 } = {}) {
-  let query = adminDb.collection("discordAlertJobs").where("status", "==", "pending").limit(limit);
-  if (uid) query = adminDb.collection("discordAlertJobs").where("uid", "==", uid).where("status", "==", "pending").limit(limit);
-  const snapshot = await query.get();
+  const snapshot = await adminDb.collection("discordAlertJobs").where("status", "==", "pending").limit(uid ? Math.max(limit * 5, 100) : limit).get();
+  const selectedDocs = uid ? snapshot.docs.filter((doc) => doc.data().uid === uid).slice(0, limit) : snapshot.docs;
   let sent = 0;
 
-  for (const jobDoc of snapshot.docs) {
+  for (const jobDoc of selectedDocs) {
     const job = jobDoc.data();
     try {
       const settingsSnap = await adminDb.doc(`users/${job.uid}/settings/discord`).get();
@@ -111,5 +110,5 @@ export async function processDiscordAlertJobs({ uid = null, limit = 20 } = {}) {
       await jobDoc.ref.update({ status: "pending", attempts: (job.attempts || 0) + 1, lastError: String(error.message || "Dispatch failed").slice(0, 300) });
     }
   }
-  return { processed: snapshot.size, sent };
+  return { processed: selectedDocs.length, sent };
 }
