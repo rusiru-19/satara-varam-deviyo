@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { processDiscordAlertJobs } from "../../../../lib/discord/alerts.js";
+import { processDiscordAlertJobs } from "../../../lib/discord/alerts.js";
 
 export const runtime = "nodejs";
 
