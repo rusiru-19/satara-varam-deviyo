@@ -91,9 +91,10 @@ export async function processDiscordAlertJobs({ uid = null, limit = 20 } = {}) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           username: "Satara Varam Deviyo",
+          allowed_mentions: { parse: [] },
           embeds: [{
-            title: `${finding.severity} · ${finding.advisory}`,
-            description: finding.title,
+            title: `${finding.severity} · ${String(finding.advisory).slice(0, 200)}`,
+            description: String(finding.title).slice(0, 4000),
             color: critical ? 0x9f263c : 0xd18b36,
             fields: [
               { name: "Repository", value: String(finding.repository).slice(0, 1024), inline: false },
@@ -110,7 +111,12 @@ export async function processDiscordAlertJobs({ uid = null, limit = 20 } = {}) {
       await jobDoc.ref.update({ status: "sent", sentAt: new Date().toISOString(), attempts: (job.attempts || 0) + 1, lastError: null });
       sent += 1;
     } catch (error) {
-      await jobDoc.ref.update({ status: "pending", attempts: (job.attempts || 0) + 1, lastError: String(error.message || "Dispatch failed").slice(0, 300) });
+      const attempts = (job.attempts || 0) + 1;
+      await jobDoc.ref.update({
+        status: attempts >= 8 ? "failed" : "pending",
+        attempts,
+        lastError: String(error.message || "Dispatch failed").slice(0, 300),
+      });
     }
   }
   return { processed: selectedDocs.length, sent };
