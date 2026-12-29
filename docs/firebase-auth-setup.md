@@ -47,7 +47,7 @@ Open `http://localhost:3000/login`. Create an account or sign in with an existin
 ## Discord HIGH / CRITICAL alerts
 
 1. In Firebase Console, create a service account for the project and download its JSON key.
-2. Base64-encode the complete JSON file and set it as `FIREBASE_ADMIN_SERVICE_ACCOUNT_BASE64`. Do not commit the JSON key.
+2. Base64-encode the complete JSON file and set it as `FIREBASE_ADMIN_SERVICE_ACCOUNT_BASE64`. In Windows PowerShell, run `[Convert]::ToBase64String([IO.File]::ReadAllBytes("service-account.json"))`; on Linux/macOS, run `base64 -w 0 service-account.json`. Do not commit the JSON key.
 3. Generate a 32-byte encryption key with `openssl rand -base64 32` and set `DISCORD_WEBHOOK_ENCRYPTION_KEY`.
 4. Set a long random `CRON_SECRET` for the retry worker.
 5. Deploy the application with these environment variables, then open **Settings → Discord security alerts**.
