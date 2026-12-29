@@ -9,11 +9,11 @@ import {
 } from "./lib/firebase/auth-client";
 
 const NAV_ITEMS = [
-  { id: "overview", label: "Overview", icon: "◫" },
+  { id: "overview", label: "Sanctum", icon: "◈" },
   { id: "repositories", label: "Repositories", icon: "⌘" },
-  { id: "findings", label: "Vulnerabilities", icon: "⌁" },
-  { id: "history", label: "Scan history", icon: "◷" },
-  { id: "schedule", label: "Scheduling", icon: "◴" },
+  { id: "findings", label: "Threats", icon: "⌁" },
+  { id: "history", label: "Chronicle", icon: "◷" },
+  { id: "schedule", label: "Rituals", icon: "◴" },
   { id: "settings", label: "Settings", icon: "⚙" },
 ];
 
@@ -100,6 +100,11 @@ export default function Home() {
   const [scheduleEnabled, setScheduleEnabled] = useState(true);
   const [scheduleDay, setScheduleDay] = useState("MONDAY");
   const [scheduleHour, setScheduleHour] = useState("2");
+  const [discordWebhook, setDiscordWebhook] = useState("");
+  const [discordConfigured, setDiscordConfigured] = useState(false);
+  const [discordEnabled, setDiscordEnabled] = useState(true);
+  const [discordLoading, setDiscordLoading] = useState(false);
+  const [discordBusy, setDiscordBusy] = useState(false);
 
   const loadInstallations = useCallback(async () => {
     setLoadingAccounts(true);
@@ -145,6 +150,29 @@ export default function Home() {
   useEffect(() => {
     if (authenticated) loadInstallations();
   }, [authenticated, loadInstallations]);
+
+  useEffect(() => {
+    if (!authenticated) return;
+    let cancelled = false;
+    async function loadDiscord() {
+      setDiscordLoading(true);
+      try {
+        const response = await authenticatedFetch("/api/settings/discord");
+        if (!response.ok) throw new Error("Could not load Discord settings.");
+        const data = await response.json();
+        if (!cancelled) {
+          setDiscordConfigured(Boolean(data.configured));
+          setDiscordEnabled(data.enabled !== false);
+        }
+      } catch (err) {
+        if (!cancelled) setError(err.message || "Could not load Discord settings.");
+      } finally {
+        if (!cancelled) setDiscordLoading(false);
+      }
+    }
+    loadDiscord();
+    return () => { cancelled = true; };
+  }, [authenticated]);
 
   useEffect(() => {
     if (!selectedInstallation) {
@@ -284,6 +312,66 @@ export default function Home() {
     setNotice("Preferences saved in this browser. The weekly server scheduler is not connected yet.");
   }
 
+  async function saveDiscord() {
+    setDiscordBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const response = await authenticatedFetch("/api/settings/discord", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ webhookUrl: discordWebhook.trim(), enabled: discordEnabled }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not save Discord settings.");
+      setDiscordConfigured(true);
+      setDiscordWebhook("");
+      setNotice("Discord alert settings saved securely.");
+    } catch (err) {
+      setError(err.message || "Could not save Discord settings.");
+    } finally {
+      setDiscordBusy(false);
+    }
+  }
+
+  async function testDiscord() {
+    setDiscordBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const response = await authenticatedFetch("/api/settings/discord", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "test" }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Discord test failed.");
+      setNotice("Test message sent to your Discord channel.");
+    } catch (err) {
+      setError(err.message || "Discord test failed.");
+    } finally {
+      setDiscordBusy(false);
+    }
+  }
+
+  async function removeDiscord() {
+    if (!window.confirm("Remove the saved Discord webhook?")) return;
+    setDiscordBusy(true);
+    setError("");
+    try {
+      const response = await authenticatedFetch("/api/settings/discord", { method: "DELETE" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not remove webhook.");
+      setDiscordConfigured(false);
+      setDiscordWebhook("");
+      setNotice("Discord webhook removed.");
+    } catch (err) {
+      setError(err.message || "Could not remove webhook.");
+    } finally {
+      setDiscordBusy(false);
+    }
+  }
+
   function logout() {
     clearAuthSession();
     router.replace("/login");
@@ -300,8 +388,8 @@ export default function Home() {
       <div className="dg-layout">
         <aside className="dg-sidebar">
           <a href="/" className="dg-brand">
-            <span className="dg-brand-mark">D</span>
-            <span><strong>dependency</strong><small>GUARDIAN</small></span>
+            <span className="dg-brand-mark"><i>✦</i><i>✧</i><i>✧</i><i>✦</i></span>
+            <span><strong>satara varam</strong><small>DEVIYO · SECURITY</small></span>
           </a>
 
           <div className="dg-workspace-label">WORKSPACE</div>
@@ -358,7 +446,7 @@ export default function Home() {
             {activeTab === "overview" && (
               <>
                 <div className="dg-page-heading">
-                  <div><p className="dg-eyebrow">SECURITY OVERVIEW</p><h1>Good to see you.</h1><p className="dg-muted mt-2 text-sm">Here's what's happening across your connected GitHub repositories.</p></div>
+                  <div><p className="dg-eyebrow">THE SANCTUM</p><h1>The guardians are watchful.</h1><p className="dg-muted mt-2 text-sm">A clear view of the repositories under your protection.</p></div>
                   <button disabled={!repositories.length || scanning} onClick={() => runScans(scanMode === "selected" ? repositories.filter((repo) => selectedRepositories.includes(repo.id)) : repositories)} className="dg-primary-button"><span>↻</span> Scan {scanMode === "selected" ? "selected" : "all"} repositories</button>
                 </div>
 
@@ -469,11 +557,30 @@ export default function Home() {
                   <div className="dg-setting-row"><span><strong>Connected installations</strong><small className="dg-muted block">GitHub App installations visible to this app</small></span><span className="text-sm">{installations.length}</span></div>
                   <div className="mt-6 flex flex-wrap gap-3"><button onClick={loadInstallations} className="dg-secondary-button">↻ Refresh GitHub data</button><button onClick={logout} className="dg-danger-button">Sign out</button></div>
                 </div>
-                <div className="dg-panel mt-5 max-w-3xl"><h2>Platform integrations</h2><div className="dg-setting-row"><span><strong>GitHub App</strong><small className="dg-muted block">Repository metadata and source access</small></span><span className="dg-status"><span className="dg-live-dot" />Connected</span></div><div className="dg-setting-row"><span><strong>OSV.dev</strong><small className="dg-muted block">Open-source vulnerability intelligence</small></span><span className="dg-status"><span className="dg-live-dot" />Available</span></div><div className="dg-setting-row"><span><strong>Firestore persistence</strong><small className="dg-muted block">Saved scans, findings and user preferences</small></span><span className="dg-tag">NOT CONNECTED</span></div></div>
+                <div className="dg-panel mt-5 max-w-3xl">
+                  <div className="dg-panel-heading">
+                    <div><h2>Discord security alerts</h2><p className="dg-muted text-xs">Send HIGH and CRITICAL findings to a private Discord channel.</p></div>
+                    <span className={`dg-tag ${discordConfigured ? "dg-tag-green" : ""}`}>{discordConfigured ? "CONNECTED" : "NOT CONNECTED"}</span>
+                  </div>
+                  <p className="dg-muted mt-4 text-xs leading-5">Create a webhook in Discord channel settings → Integrations → Webhooks, then paste its URL below. The URL is encrypted on the server and is never sent back to this page.</p>
+                  <label className="mt-5 block text-xs font-medium text-zinc-300" htmlFor="discord-webhook">Discord webhook URL</label>
+                  <input id="discord-webhook" type="password" autoComplete="off" value={discordWebhook} onChange={(event) => setDiscordWebhook(event.target.value)} placeholder={discordConfigured ? "Saved securely · enter a new URL to replace" : "https://discord.com/api/webhooks/..."} className="dg-search mt-2 w-full" />
+                  <label className="dg-setting-row mt-3">
+                    <span><strong>Send HIGH and CRITICAL alerts</strong><small className="dg-muted block">Only newly detected findings at these severities are queued.</small></span>
+                    <input type="checkbox" checked={discordEnabled} onChange={(event) => setDiscordEnabled(event.target.checked)} className="dg-toggle" />
+                  </label>
+                  <div className="mt-5 flex flex-wrap gap-3">
+                    <button disabled={discordBusy || !discordWebhook.trim()} onClick={saveDiscord} className="dg-primary-button">{discordBusy ? "Saving..." : "Save webhook"}</button>
+                    <button disabled={discordBusy || !discordConfigured} onClick={testDiscord} className="dg-secondary-button">Send test message</button>
+                    <button disabled={discordBusy || !discordConfigured} onClick={removeDiscord} className="dg-danger-button">Remove</button>
+                  </div>
+                  {discordLoading && <p className="dg-muted mt-3 text-xs">Loading integration status…</p>}
+                </div>
+                                <div className="dg-panel mt-5 max-w-3xl"><h2>Platform integrations</h2><div className="dg-setting-row"><span><strong>GitHub App</strong><small className="dg-muted block">Repository metadata and source access</small></span><span className="dg-status"><span className="dg-live-dot" />Connected</span></div><div className="dg-setting-row"><span><strong>OSV.dev</strong><small className="dg-muted block">Open-source vulnerability intelligence</small></span><span className="dg-status"><span className="dg-live-dot" />Available</span></div><div className="dg-setting-row"><span><strong>Firestore persistence</strong><small className="dg-muted block">Saved scans, findings and user preferences</small></span><span className="dg-tag">NOT CONNECTED</span></div></div>
               </>
             )}
 
-            <footer className="dg-footer"><span>DEPENDENCY GUARDIAN</span><span>Dependency intelligence · Powered by GitHub + OSV.dev</span></footer>
+            <footer className="dg-footer"><span>SATARA VARAM DEVIYO</span><span>Four guardians. One watchful shield. · GitHub + OSV.dev</span></footer>
           </div>
         </section>
       </div>
