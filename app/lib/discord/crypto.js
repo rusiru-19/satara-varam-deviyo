@@ -24,7 +24,8 @@ export function decryptWebhook(payload) {
 export function validateDiscordWebhook(value) {
   let url;
   try { url = new URL(value); } catch { return false; }
-  return url.protocol === "https:" &&
+  return url.protocol === "https:" && !url.username && !url.password && !url.port &&
+    !url.search && !url.hash &&
     ["discord.com", "discordapp.com"].includes(url.hostname) &&
     /^\/api\/webhooks\/\d+\/[A-Za-z0-9._-]+\/?$/.test(url.pathname);
 }
