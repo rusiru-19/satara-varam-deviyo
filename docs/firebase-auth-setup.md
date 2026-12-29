@@ -1,6 +1,6 @@
 # Firebase Authentication setup
 
-Dependency Guardian uses Firebase Authentication with the Email/Password provider.
+Satara Varam Deviyo uses Firebase Authentication with the Email/Password provider.
 
 ## 1. Create a Firebase web app
 
@@ -42,3 +42,24 @@ Open `http://localhost:3000/login`. Create an account or sign in with an existin
 - Firestore client rules remain deny-all. Firestore access should be implemented through trusted server code with owner checks.
 - This initial authentication layer identifies the signed-in Firebase user. The next authorization step is to link each GitHub App installation to that Firebase UID and verify installation ownership before allowing repository scans.
 - The browser session uses an ID token and currently signs the user out when the token expires; refresh-token rotation and secure server cookies can be added as a later hardening step.
+
+
+## Discord HIGH / CRITICAL alerts
+
+1. In Firebase Console, create a service account for the project and download its JSON key.
+2. Base64-encode the complete JSON file and set it as `FIREBASE_ADMIN_SERVICE_ACCOUNT_BASE64`. Do not commit the JSON key.
+3. Generate a 32-byte encryption key with `openssl rand -base64 32` and set `DISCORD_WEBHOOK_ENCRYPTION_KEY`.
+4. Set a long random `CRON_SECRET` for the retry worker.
+5. Deploy the application with these environment variables, then open **Settings → Discord security alerts**.
+6. In Discord, open the target channel's **Edit Channel → Integrations → Webhooks**, create a webhook, copy its URL and paste it into the app. Save it, then use **Send test message**.
+7. A completed repository scan queues only newly detected HIGH and CRITICAL findings. The server sends an embed with repository, advisory, package, installed version and known fixed versions. Jobs are deduplicated per user/repository/advisory/package/version.
+
+The webhook is encrypted with AES-256-GCM in Firestore and is never returned to the browser. Only HTTPS Discord webhook endpoints are accepted. The worker at `/api/jobs/discord-alerts` retries pending jobs; protect it with the `CRON_SECRET` bearer header. The included `vercel.json` schedules it every minute on Vercel. On other hosts, configure an equivalent cron request.
+
+Install dependencies after pulling:
+
+```bash
+npm install
+```
+
+**Important:** This notification pipeline uses Firebase Admin SDK and therefore requires the service-account and encryption environment variables above. Keep them private and rotate them if exposed.
