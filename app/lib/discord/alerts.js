@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { adminDb } from "../firebase/admin.js";
+import { getAdminDb } from "../firebase/admin.js";
 import { decryptWebhook, validateDiscordWebhook } from "./crypto.js";
 
 function severityOf(item) {
@@ -30,6 +30,7 @@ export async function enqueueDiscordAlerts({ uid, repository, findings = [] }) {
   );
   if (!highFindings.length) return 0;
 
+  const adminDb = getAdminDb();
   const settingsRef = adminDb.doc(`users/${uid}/settings/discord`);
   const settingsSnap = await settingsRef.get();
   if (!settingsSnap.exists || settingsSnap.data()?.enabled === false || !settingsSnap.data()?.webhook) return 0;
@@ -53,6 +54,7 @@ export async function enqueueDiscordAlerts({ uid, repository, findings = [] }) {
 }
 
 export async function sendDiscordTest(uid) {
+  const adminDb = getAdminDb();
   const snap = await adminDb.doc(`users/${uid}/settings/discord`).get();
   if (!snap.exists || !snap.data()?.webhook) throw new Error("Save a Discord webhook before sending a test.");
   const webhook = decryptWebhook(snap.data().webhook);
@@ -66,6 +68,7 @@ export async function sendDiscordTest(uid) {
 }
 
 export async function processDiscordAlertJobs({ uid = null, limit = 20 } = {}) {
+  const adminDb = getAdminDb();
   const snapshot = await adminDb.collection("discordAlertJobs").where("status", "==", "pending").limit(uid ? Math.max(limit * 5, 100) : limit).get();
   const selectedDocs = uid ? snapshot.docs.filter((doc) => doc.data().uid === uid).slice(0, limit) : snapshot.docs;
   let sent = 0;
