@@ -87,3 +87,56 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 .dg-footer { display:flex; justify-content:space-between; gap:15px; padding:30px 2px 10px; color:#536159; font-size:9px; letter-spacing:.4px; }
 @media(max-width:1050px) { .dg-sidebar { width:215px; flex-basis:215px; }.dg-content { padding:28px 22px; }.dg-topbar { padding:0 22px; }.dg-stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:760px) { .dg-layout { display:block; }.dg-sidebar { width:100%; padding:13px 14px; border-right:0; border-bottom:1px solid #1b2420; }.dg-brand { padding:0 5px 12px; }.dg-workspace-label,.dg-account-switch,.dg-sidebar-bottom { display:none; }.dg-sidebar nav { display:flex; gap:5px; overflow-x:auto; }.dg-nav-item { width:auto; flex:none; padding:8px 10px; }.dg-nav-item span:first-child { display:none; }.dg-main { width:100%; }.dg-topbar { height:52px; padding:0 16px; }.dg-content { padding:24px 15px; }.dg-page-heading { align-items:flex-start; flex-direction:column; }.dg-section-grid { grid-template-columns:1fr; }.dg-stat-grid { gap:9px; }.dg-metric { min-height:120px; padding:13px; }.dg-metric .text-3xl { font-size:25px; }.dg-repo-row { gap:8px; }.dg-repo-row .dg-tag { display:none; }.dg-footer { flex-direction:column; }.dg-setting-row { align-items:flex-start; flex-direction:column; }.dg-setting-row .dg-select { width:100%; } }
+
+
+/* Satara Varam Deviyo — Sri Lankan-inspired guardian identity */
+.dg-shell {
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(126,35,49,.20), transparent 36%),
+    radial-gradient(ellipse at 88% 8%, rgba(178,133,65,.10), transparent 32%),
+    #090b12;
+}
+.dg-sidebar { background:rgba(10,12,19,.97); border-color:#292532; }
+.dg-brand-mark {
+  display:grid; grid-template-columns:repeat(2,1fr); gap:1px; padding:6px;
+  border:1px solid #8d6a3f; border-radius:11px;
+  background:linear-gradient(145deg,#682632,#17121a); color:#e6c58b;
+  box-shadow:0 0 24px #8d344022;
+}
+.dg-brand-mark i { font-style:normal; font-size:9px; line-height:9px; text-align:center; }
+.dg-brand strong { text-transform:uppercase; letter-spacing:1.2px; font-size:12px; }
+.dg-brand small { color:#b79a70; letter-spacing:1.8px; }
+.dg-workspace-label,.dg-muted { color:#8b8490; }
+.dg-account-switch,.dg-connection-card { border-color:#342b35; background:#12131c; }
+.dg-nav-item { color:#9b95a0; }
+.dg-nav-item:hover { background:#1a1720; color:#f1e7d8; }
+.dg-nav-item.active { color:#e7c58e; border-color:#65434a; background:linear-gradient(90deg,#321b26,#19151d); }
+.dg-live-dot { background:#c7a56a; box-shadow:0 0 10px #c7a56a55; }
+.dg-topbar { border-color:#292532; background:#0c0d15dd; }
+.dg-page-heading h1 { color:#f4eee5; }
+.dg-eyebrow { color:#c7a56a; }
+.dg-primary-button { border-color:#8c4a4c; background:#873a45; color:#fff2e5; }
+.dg-primary-button:hover { background:#a34b53; }
+.dg-secondary-button { border-color:#51404a; background:#1b1720; color:#e2d4c5; }
+.dg-danger-button { border-color:#66343b; background:#28171d; }
+.dg-metric,.dg-panel { border-color:#302a35; background:linear-gradient(145deg,#171721,#10111a); }
+.dg-metric-icon { border-color:#423342; color:#c1a477; }
+.dg-metric-icon.dg-accent { border-color:#69404a; color:#e7a27e; background:#2b1921; }
+.dg-panel h2 { color:#eee5d9; }
+.dg-text-button { color:#d3b17a; }
+.dg-text-button:hover { color:#f0d6a7; }
+.dg-installation-row:hover { border-color:#51404a; background:#1b1821; }
+.dg-table th { border-color:#38303a; color:#918694; }
+.dg-table td { border-color:#292532; }
+.dg-search,.dg-select { border-color:#413744; background:#14141d; color:#e7dfe5; }
+.dg-search:focus,.dg-select:focus { border-color:#b18a57; }
+.dg-filter-chip.active { border-color:#765147; background:#2a1c23; color:#e7c58e; }
+.dg-tag-green { border-color:#66503b; background:#282119; color:#e2c18c; }
+.dg-alert-success { border-color:#66503b; background:#241e19; color:#e7c58e; }
+.dg-scan-banner { border-color:#66503b; background:#211c1b; color:#e7c58e; }
+.dg-spinner { border-color:#594338; border-top-color:#d6b477; }
+.dg-setting-row { border-color:#302a35; }
+.dg-setting-row strong { color:#eee5d9; }
+@media(max-width:760px) {
+  .dg-brand strong { font-size:11px; }
+}
