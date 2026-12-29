@@ -27,14 +27,24 @@ export async function POST(request) {
       await sendDiscordTest(auth.user.uid);
       return NextResponse.json({ success: true });
     }
-    if (typeof body.webhookUrl !== "string" || !validateDiscordWebhook(body.webhookUrl.trim())) {
-      return NextResponse.json({ error: "Enter a valid HTTPS Discord webhook URL." }, { status: 400 });
+    const settingsRef = adminDb.doc(`users/${auth.user.uid}/settings/discord`);
+    const webhookUrl = typeof body.webhookUrl === "string" ? body.webhookUrl.trim() : "";
+    if (!webhookUrl) {
+      const existing = await settingsRef.get();
+      if (!existing.exists || !existing.data()?.webhook) {
+        return NextResponse.json({ error: "Enter a Discord webhook URL first." }, { status: 400 });
+      }
+      await settingsRef.set({ enabled: body.enabled !== false, updatedAt: new Date().toISOString() }, { merge: true });
+    } else {
+      if (!validateDiscordWebhook(webhookUrl)) {
+        return NextResponse.json({ error: "Enter a valid HTTPS Discord webhook URL." }, { status: 400 });
+      }
+      await settingsRef.set({
+        webhook: encryptWebhook(webhookUrl),
+        enabled: body.enabled !== false,
+        updatedAt: new Date().toISOString(),
+      }, { merge: true });
     }
-    await adminDb.doc(`users/${auth.user.uid}/settings/discord`).set({
-      webhook: encryptWebhook(body.webhookUrl.trim()),
-      enabled: body.enabled !== false,
-      updatedAt: new Date().toISOString(),
-    }, { merge: true });
     return NextResponse.json({ success: true, configured: true });
   } catch (error) {
     console.error("Discord settings save failed:", error.message);
