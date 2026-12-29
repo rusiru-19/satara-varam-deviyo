@@ -12,8 +12,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "Dependency Guardian | Security Dashboard",
-  description: "Monitor GitHub dependencies and track known security vulnerabilities.",
+  title: "Satara Varam Deviyo | Dependency Security",
+  description: "A watchful guardian for your GitHub dependencies. Detect known vulnerabilities with Satara Varam Deviyo.",
 };
 
 export default function RootLayout({ children }) {
