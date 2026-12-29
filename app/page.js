@@ -570,7 +570,7 @@ export default function Home() {
                     <input type="checkbox" checked={discordEnabled} onChange={(event) => setDiscordEnabled(event.target.checked)} className="dg-toggle" />
                   </label>
                   <div className="mt-5 flex flex-wrap gap-3">
-                    <button disabled={discordBusy || !discordWebhook.trim()} onClick={saveDiscord} className="dg-primary-button">{discordBusy ? "Saving..." : "Save webhook"}</button>
+                    <button disabled={discordBusy || (!discordWebhook.trim() && !discordConfigured)} onClick={saveDiscord} className="dg-primary-button">{discordBusy ? "Saving..." : "Save webhook"}</button>
                     <button disabled={discordBusy || !discordConfigured} onClick={testDiscord} className="dg-secondary-button">Send test message</button>
                     <button disabled={discordBusy || !discordConfigured} onClick={removeDiscord} className="dg-danger-button">Remove</button>
                   </div>
