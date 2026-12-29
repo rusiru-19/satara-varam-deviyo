@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { scanRepository } from "../../../lib/scanner";
 import { requireFirebaseUser } from "../../../lib/firebase/verify-token.js";
+import { enqueueDiscordAlerts, processDiscordAlertJobs } from "../../../lib/discord/alerts.js";
 
 export const runtime = "nodejs";
 
@@ -24,6 +25,19 @@ export async function GET(request) {
     }
 
     const result = await scanRepository({ installationId, repositoryId });
+    if (result.success) {
+      const repositoryName = result.repository?.fullName || result.repository?.name || String(repositoryId);
+      await enqueueDiscordAlerts({
+        uid: auth.user.uid,
+        repository: repositoryName,
+        findings: result.vulnerabilityScan?.findings ?? [],
+      });
+      // Process immediately after enqueueing. The scheduled worker retries jobs
+      // that remain pending if a request is interrupted or Discord is unavailable.
+      await processDiscordAlertJobs({ uid: auth.user.uid, limit: 20 }).catch((error) => {
+        console.error("Discord alert dispatch deferred:", error.message);
+      });
+    }
     return NextResponse.json(result);
   } catch (error) {
     console.error("Repository scan failed:", error);
