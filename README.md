@@ -1,6 +1,5 @@
 # 🛡️ Satara Varam Deviyo
 
-**Four Guardians. One Watchful Shield.**
 
 Satara Varam Deviyo is a GitHub-based dependency security monitoring platform designed to identify known vulnerabilities in software dependencies.
 
@@ -466,7 +465,7 @@ See the [LICENSE](LICENSE) file for details.
 
 <div align="center">
 
-**SATARA VARAM DEVIYO**
+**SATARA VARAM DEVI PIHITAI**
 
 
 Built to protect the open-source ecosystem. 🛡️
