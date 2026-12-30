@@ -4,7 +4,6 @@ import { getAdminDb } from "../../../lib/firebase/admin.js";
 import { encryptWebhook, validateDiscordWebhook } from "../../../lib/discord/crypto.js";
 import { sendDiscordTest } from "../../../lib/discord/alerts.js";
 
-export const runtime = "nodejs";
 
 export async function GET(request) {
   const auth = await requireFirebaseUser(request);

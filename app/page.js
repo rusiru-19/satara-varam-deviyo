@@ -7,13 +7,13 @@ import {
   clearAuthSession,
   getAuthToken,
 } from "./lib/firebase/auth-client";
-
+import './ui.css'
 const NAV_ITEMS = [
-  { id: "overview", label: "Sanctum", icon: "◈" },
+  { id: "overview", label: "Dewalaya", icon: "◈" },
   { id: "repositories", label: "Repositories", icon: "⌘" },
   { id: "findings", label: "Threats", icon: "⌁" },
   { id: "history", label: "Chronicle", icon: "◷" },
-  { id: "schedule", label: "Rituals", icon: "◴" },
+  { id: "schedule", label: "Cronjobs", icon: "◴" },
   { id: "settings", label: "Settings", icon: "⚙" },
 ];
 
@@ -446,7 +446,7 @@ export default function Home() {
             {activeTab === "overview" && (
               <>
                 <div className="dg-page-heading">
-                  <div><p className="dg-eyebrow">THE SANCTUM</p><h1>The guardians are watchful.</h1><p className="dg-muted mt-2 text-sm">A clear view of the repositories under your protection.</p></div>
+                  <div><p className="dg-eyebrow">Dewalaya</p><h1 className="text-xl font-bold">Satara Varam Devi Pihitay!.</h1><p className="dg-muted mt-2 text-sm text-black">A clear view of the repositories under your protection.</p></div>
                   <button disabled={!repositories.length || scanning} onClick={() => runScans(scanMode === "selected" ? repositories.filter((repo) => selectedRepositories.includes(repo.id)) : repositories)} className="dg-primary-button"><span>↻</span> Scan {scanMode === "selected" ? "selected" : "all"} repositories</button>
                 </div>
 

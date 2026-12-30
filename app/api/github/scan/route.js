@@ -3,7 +3,6 @@ import { scanRepository } from "../../../lib/scanner";
 import { requireFirebaseUser } from "../../../lib/firebase/verify-token.js";
 import { enqueueDiscordAlerts, processDiscordAlertJobs } from "../../../lib/discord/alerts.js";
 
-export const runtime = "nodejs";
 
 export async function GET(request) {
   const auth = await requireFirebaseUser(request);

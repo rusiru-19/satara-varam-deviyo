@@ -1,0 +1,93 @@
+/* Plain light theme. Import after globals.css. */
+main.dg-shell {
+  --bg: #fff; --side: #f6f6f6; --line: #d9d9d9; --text: #1b1b1b; --muted: #636363; --link: #0b57d0;
+  background: var(--bg); color: var(--text); color-scheme: light;
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main.dg-shell *, main.dg-shell *::before, main.dg-shell *::after {
+  box-shadow: none; text-shadow: none; letter-spacing: normal; animation: none;
+}
+main.dg-shell [class*="text-zinc"], main.dg-shell [class*="text-emerald"], main.dg-shell [class*="text-amber"] { color: var(--text); }
+main.dg-shell .dg-muted { color: var(--muted); }
+
+/* Decoration */
+main.dg-shell .dg-brand-mark, main.dg-shell .dg-brand small, main.dg-shell .dg-eyebrow,
+main.dg-shell .dg-metric-icon, main.dg-shell .dg-live-dot, main.dg-shell .dg-repo-icon,
+main.dg-shell .dg-footer, main.dg-shell .dg-nav-item > span.w-5,
+main.dg-shell .dg-primary-button > span, main.dg-shell .dg-empty > div:first-child { display: none; }
+
+/* Layout */
+main.dg-shell .dg-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; }
+main.dg-shell .dg-sidebar { position: static; width: auto; height: auto; display: flex; flex-direction: column; padding: 16px 10px; background: var(--side); border: 0; border-right: 1px solid var(--line); }
+main.dg-shell .dg-main { margin: 0; min-width: 0; background: var(--bg); }
+main.dg-shell .dg-topbar { display: flex; justify-content: space-between; padding: 12px 24px; background: var(--bg); border-bottom: 1px solid var(--line); }
+main.dg-shell .dg-content { max-width: 1100px; margin: 0; padding: 24px; }
+main.dg-shell .dg-brand { color: var(--text); font-weight: 600; font-size: 15px; text-decoration: none; padding: 0 10px 16px; }
+main.dg-shell .dg-workspace-label { display: none; }
+main.dg-shell .dg-account-switch { display: flex; gap: 8px; padding: 8px 10px; margin-bottom: 12px; background: none; border: 0; }
+main.dg-shell .dg-account-switch > span { display: none; }
+main.dg-shell .dg-avatar, main.dg-shell .dg-user-avatar { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 50%; background: #e4e4e4; color: var(--text); border: 0; }
+main.dg-shell .dg-sidebar-bottom { margin-top: auto; }
+main.dg-shell .dg-connection-card { display: none; }
+
+/* Navigation and filters */
+main.dg-shell .dg-nav-item { display: flex; justify-content: space-between; width: 100%; padding: 6px 10px; border: 0; border-radius: 4px; background: none; color: var(--text); text-align: left; }
+main.dg-shell .dg-nav-item:hover { background: #ececec; }
+main.dg-shell .dg-nav-item.active { background: #e4e4e4; font-weight: 600; }
+main.dg-shell .dg-nav-count { background: none; color: var(--muted); }
+main.dg-shell .dg-filter-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+
+/* Headings and summary numbers */
+main.dg-shell .dg-page-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; color: var(--text); }
+main.dg-shell h1 { font-size: 22px; font-weight: 600; margin: 0; color: var(--text); }
+main.dg-shell h2 { font-size: 15px; font-weight: 600; color: var(--text); margin: 0; }
+main.dg-shell .dg-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-bottom: 24px; border-block: 1px solid var(--line); }
+main.dg-shell .dg-metric { padding: 12px 0; background: none; border: 0; color: var(--text); }
+main.dg-shell .dg-metric .text-3xl { margin-top: 4px; font-size: 24px; }
+
+/* Sections */
+main.dg-shell .dg-section-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+main.dg-shell .dg-panel { padding: 0; background: none; border: 0; border-radius: 0; margin-bottom: 24px; }
+main.dg-shell .dg-panel-heading { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+main.dg-shell .dg-installation-row, main.dg-shell .dg-repo-row, main.dg-shell .dg-setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+main.dg-shell .dg-empty { padding: 20px 0; background: none; border: 0; text-align: left; align-items: flex-start; }
+main.dg-shell .border-amber-900\/50 { border-color: #d9b44a; background: #fff8e1; border-radius: 4px; }
+
+/* Controls */
+main.dg-shell :is(.dg-primary-button, .dg-secondary-button, .dg-danger-button, .dg-filter-chip, .dg-select, .dg-search) { padding: 6px 12px; border: 1px solid #b5b5b5; border-radius: 4px; background: #fff; color: var(--text); font: inherit; }
+main.dg-shell .dg-primary-button, main.dg-shell .dg-filter-chip.active { background: #1b1b1b; border-color: #1b1b1b; color: #fff; }
+main.dg-shell .dg-danger-button { color: #b3261e; }
+main.dg-shell button:disabled { opacity: .45; cursor: not-allowed; }
+main.dg-shell :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+main.dg-shell .dg-text-button { background: none; border: 0; padding: 0; color: var(--link); }
+main.dg-shell .dg-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+main.dg-shell .dg-toggle { appearance: auto; width: 16px; height: 16px; flex: none; }
+main.dg-shell .dg-toggle::before, main.dg-shell .dg-toggle::after { content: none; }
+
+/* Tables, tags, severity */
+main.dg-shell .dg-table-wrap { overflow-x: auto; }
+main.dg-shell .dg-table { width: 100%; border-collapse: collapse; }
+main.dg-shell .dg-table :is(th, td) { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); text-align: left; color: var(--text); }
+main.dg-shell .dg-table th { color: var(--muted); font-size: 11px; }
+main.dg-shell :is(.dg-tag, .dg-status, .dg-severity) { background: none; border: 0; padding: 0; color: var(--muted); font-size: 12px; }
+main.dg-shell .dg-severity { font-weight: 600; }
+main.dg-shell .dg-severity-critical { color: #a50e0e; }
+main.dg-shell .dg-severity-high { color: #b54708; }
+main.dg-shell .dg-severity-medium { color: #7a5d00; }
+main.dg-shell .dg-severity-low { color: #0b57d0; }
+main.dg-shell .dg-severity-row { display: flex; align-items: center; gap: 12px; }
+main.dg-shell .dg-bar-track { flex: 1; height: 6px; background: #eee; }
+main.dg-shell .dg-bar-fill { height: 100%; background: #555; }
+main.dg-shell .dg-alert { display: flex; justify-content: space-between; padding: 8px 12px; margin-bottom: 16px; border: 1px solid var(--line); border-radius: 4px; color: var(--text); }
+main.dg-shell .dg-alert-error { background: #fdecea; }
+main.dg-shell .dg-alert-success { background: #e9f5ea; }
+main.dg-shell .dg-scan-banner { padding: 8px 0; }
+main.dg-shell .dg-spinner { display: none; }
+
+@media (max-width: 720px) {
+  main.dg-shell .dg-layout { grid-template-columns: 1fr; }
+  main.dg-shell .dg-sidebar { border-right: 0; border-bottom: 1px solid var(--line); }
+  main.dg-shell .dg-sidebar nav { display: flex; overflow-x: auto; }
+  main.dg-shell .dg-section-grid { grid-template-columns: 1fr; }
+  main.dg-shell .dg-content { padding: 16px; }
+}
